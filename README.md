@@ -5,7 +5,7 @@ Section/Group: S2/2
 
 Group Members consists of; (_group members fill in name to receive collaborator role_) <p>
 1.---- (Leader) <p>
-2.Nur Humaira<p>
+2.<p>
 3. Nur Qistina Binti Mohd Ali Hanafiah<p> 
 4. Raja Dania Saffiyah Binti Raja Kamarul Akmar<p>
 5.<p>
