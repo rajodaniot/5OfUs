@@ -1,0 +1,20 @@
+S001|Aisyah Binti Ahmad|1 Cemerlang
+S002|Danish Hakimi Bin Azman|1 Bestari
+S003|Nur Hana Batrisya|2 Pintar
+S004|Muhammad Irfan Bin Rosli|2 Cemerlang
+S005|Siti Zulaikha Binti Kamarul|3 Bestari
+S006|Adam Mukhriz Bin Faizal|3 Pintar
+S007|Farah Nadia Binti Zulkifli|4 Cemerlang
+S008|Aiman Harith Bin Iskandar|4 Bestari
+S009|Puteri Balqis Binti Hakimi|5 Pintar
+S010|Luqman Hakim Bin Razak|5 Cemerlang
+S011|Alyssa Sofea Binti Norman|6 Bestari
+S012|Amirul Ashraf Bin Hakim|6 Pintar
+S013|Qistina Damia Binti Sabri|1 Pintar
+S014|Zarith Sofiya Binti Halim|2 Bestari
+S015|Izzat Danial Bin Mansor|3 Cemerlang
+S016|Nurin Eryna Binti Fadzil|4 Pintar
+S017|Hariz Zafri Bin Latiff|5 Bestari
+S018|Damia Humaira Binti Kamal|6 Cemerlang
+S019|Rizqy Mikael Bin Nizam|3 Bestari
+S020|Alia Maisarah Binti Johan|4 Cemerlang
