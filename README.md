@@ -1,0 +1,11 @@
+This repository is where the group **FiveOfUs** (5OfUs) compiled their codes for documentation purposes.
+
+Title: Object-Oriented Programming Mini Project Sem 2 2026/2027
+Section/Group: S2/2
+
+Group Members consists of; (_group members fill in name to receive collaborator role_)
+1.---- (Leader)
+2.
+3.
+4. Raja Dania Saffiyah Binti Raja Kamarul Akmar
+5.
