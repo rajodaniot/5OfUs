@@ -3,7 +3,7 @@ This repository is where the group **FiveOfUs** (5OfUs) compiled their codes for
 Title: Object-Oriented Programming Mini Project Sem 2 2026/2027
 Section/Group: S2/2
 
-Group Members consists of; (_group members fill in name to receive collaborator role_)
+Group Members consists of; (_group members fill in name to receive collaborator role_) <p>
 1.---- (Leader) <p>
 2.<p>
 3.<p>
