@@ -23,15 +23,27 @@ public class Book {
     public void decreaseAvailable() {
         if (availableCopies > 0) {
             availableCopies--;
-            updateAvailablity();
+            isAvailable = availableCopies > 0;
         } else {
             System.out.println("Book is not available");
         }
     }
 
-    private void updateAvailablity() {
-        isAvailable = availableCopies > 0;
+    public void increaseAvailable() {
+        if (availableCopies < totalCopies) {
+            availableCopies++;
+            isAvailable = availableCopies > 0;
+        }
+    }
 
+    public void removeCopies(int qty) {
+        if (qty > 0 && qty <= availableCopies) {
+            availableCopies -= qty;
+            totalCopies -= qty;
+            isAvailable = availableCopies > 0;
+        } else {
+            System.out.println("Invalid quantity or insufficient available copies. ");
+        }
     }
 
     public void displayDetails() {
@@ -40,21 +52,5 @@ public class Book {
         System.out.println("Available Copies: " + availableCopies);
         System.out.println("Total Copies: " + totalCopies);
         System.out.println("Available: " + isAvailable);
-    }
-
-    public String getBookId() {
-        return bookId;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public int getAvailableCopies() {
-        return availableCopies;
-    }
-
-    public int getTotalCopies() {
-        return totalCopies;
     }
 }
