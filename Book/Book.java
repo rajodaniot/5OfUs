@@ -23,34 +23,57 @@ public class Book {
     public void decreaseAvailable() {
         if (availableCopies > 0) {
             availableCopies--;
-            isAvailable = availableCopies > 0;
-        } else {
-            System.out.println("Book is not available");
         }
+        updateAvailability();
     }
 
     public void increaseAvailable() {
         if (availableCopies < totalCopies) {
             availableCopies++;
-            isAvailable = availableCopies > 0;
         }
+        updateAvailability();
     }
 
     public void removeCopies(int qty) {
-        if (qty > 0 && qty <= availableCopies) {
-            availableCopies -= qty;
-            totalCopies -= qty;
-            isAvailable = availableCopies > 0;
-        } else {
-            System.out.println("Invalid quantity or insufficient available copies. ");
+        if (qty <= 0) {
+            System.out.println("Quantity must be more than 0.");
+            return;
         }
+        if (qty > availableCopies) {
+            System.out.println("Cannot remove " + qty + " copies. Only "
+                    + availableCopies + " copies are available.");
+            return;
+        }
+        totalCopies -= qty;
+        availableCopies -= qty;
+        updateAvailability();
     }
 
     public void displayDetails() {
-        System.out.println("Book ID: " + bookId);
-        System.out.println("Title: " + title);
-        System.out.println("Available Copies: " + availableCopies);
-        System.out.println("Total Copies: " + totalCopies);
-        System.out.println("Available: " + isAvailable);
+        System.out.println("Book ID          : " + bookId);
+        System.out.println("Title            : " + title);
+        System.out.println("Available Copies : " + availableCopies);
+        System.out.println("Total Copies     : " + totalCopies);
+        System.out.println("Status           : " + (isAvailable ? "Available" : "Not Available"));
+    }
+
+    private void updateAvailability() {
+        isAvailable = availableCopies > 0;
+    }
+
+    public String getBookId() {
+        return bookId;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public int getAvailableCopies() {
+        return availableCopies;
+    }
+
+    public int getTotalCopies() {
+        return totalCopies;
     }
 }
