@@ -1,3 +1,7 @@
+import Book.Book;
+// import Loan.Loan;
+import Student.Student;
+
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
@@ -330,7 +334,7 @@ public class AdminLoanGUI extends JFrame {
     }
 
     private Book makeBook(String id, String title, boolean available) {
-        return new Book(id, title, available) {
+        return new Book(id, title, available ? 1 : 0) { //accepts three parameters, last saya tukar boolean bcs dia tak ada
             private boolean avail = available;
 
             @Override
