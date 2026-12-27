@@ -1,8 +1,8 @@
-package Demo;
+// package Demo;
 
 import Book.Book;
-import Library.Library;
-import Loan.Loan;
+// import Library.Library;
+// import Loan.Loan;
 import java.util.Scanner;
 
 public class Main {
