@@ -5,7 +5,7 @@ B004|Asas Matematik Pintar|false
 B005|Rahsia Pulau Tersembunyi|true
 B006|Kamus Bergambar Bahasa Melayu|true
 B007|Penjelajah Angkasa Lepas|true
-B008|Legenda Batu Belah Batu Bertangkup|true
+B008|Legenda Batu Belah Batu Bertangkup|false
 B009|Eksperimen Sains Mudah di Rumah|true
 B010|Kisah Benar Tokoh Dunia|true
 B011|Misteri Rumah Di Hujung Lorong|true

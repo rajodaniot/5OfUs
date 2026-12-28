@@ -52,7 +52,13 @@ public class Library {
                 line = line.trim();
                 if (line.isEmpty() || line.startsWith("#")) continue;
                 String[] parts = line.split("\\|");
-                if (parts.length >= 2) {
+                if (parts.length >= 4) {
+                    String id = parts[0].trim();
+                    String title = parts[1].trim();
+                    int available = Integer.parseInt(parts[2].trim());
+                    int total = Integer.parseInt(parts[3].trim());
+                    books.add(new Book(id, title, available, total));
+                } else if (parts.length >= 2) {
                     boolean available = parts.length < 3 || Boolean.parseBoolean(parts[2].trim());
                     Book book = new Book(parts[0].trim(), parts[1].trim(), 1);
                     book.setAvailable(available);
@@ -65,7 +71,7 @@ public class Library {
     public void saveBooks(String fileName) throws IOException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))) {
             for (Book b : books) {
-                writer.write(b.getBookId() + "|" + b.getTitle() + "|" + b.isAvailable());
+                writer.write(b.getBookId() + "|" + b.getTitle() + "|" + b.getAvailableCopies() + "|" + b.getTotalCopies());
                 writer.newLine();
             }
         }
@@ -138,6 +144,30 @@ public class Library {
             throw new IllegalArgumentException("Duplicate Book ID: " + book.getBookId());
         }
         books.add(book);
+    }
+
+    public void updateBook(String oldBookId, String newBookId, String newTitle, int totalCopies, int availableCopies) {
+        Book book = findBook(oldBookId);
+        if (book == null) {
+            throw new IllegalArgumentException("Book not found: " + oldBookId);
+        }
+        if (newBookId == null || newBookId.trim().isEmpty() || newTitle == null || newTitle.trim().isEmpty()) {
+            throw new IllegalArgumentException("Book ID and title are required.");
+        }
+
+        String cleanNewId = newBookId.trim();
+        Book existingWithNewId = findBook(cleanNewId);
+        if (existingWithNewId != null && existingWithNewId != book) {
+            throw new IllegalArgumentException("Duplicate Book ID: " + cleanNewId);
+        }
+        if (totalCopies < 0 || availableCopies < 0 || availableCopies > totalCopies) {
+            throw new IllegalArgumentException("Invalid copies count (0 <= available <= total).");
+        }
+
+        book.setBookId(cleanNewId);
+        book.setTitle(newTitle.trim());
+        book.setTotalCopies(totalCopies);
+        book.setAvailableCopies(availableCopies);
     }
 
     public Book searchBook(String keyword) {

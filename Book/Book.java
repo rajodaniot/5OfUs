@@ -72,4 +72,25 @@ public class Book {
     public String getTitle() { return title; }
     public int getAvailableCopies() { return availableCopies; }
     public int getTotalCopies() { return totalCopies; }
+
+    public void setBookId(String bookId) {
+        this.bookId = bookId;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setTotalCopies(int totalCopies) {
+        this.totalCopies = Math.max(0, totalCopies);
+        if (this.availableCopies > this.totalCopies) {
+            this.availableCopies = this.totalCopies;
+        }
+        updateAvailability();
+    }
+
+    public void setAvailableCopies(int availableCopies) {
+        this.availableCopies = Math.max(0, Math.min(availableCopies, this.totalCopies));
+        updateAvailability();
+    }
 }

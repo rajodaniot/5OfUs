@@ -9,6 +9,8 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -35,11 +37,14 @@ public class AdminLoanGUI extends JFrame {
     private JTextField txtReturnDate;
     private JTextField txtPayAmount;
 
+    private JTable bookTable;
     private DefaultTableModel bookTableModel;
     private DefaultTableModel loanTableModel;
 
     private JButton btnAddBook;
+    private JButton btnEditBook;
     private JMenuItem menuAddBook;
+    private JMenuItem menuEditBook;
 
     public AdminLoanGUI() {
         setTitle("Primary School Library Management System");
@@ -83,14 +88,17 @@ public class AdminLoanGUI extends JFrame {
 
         JMenu actionMenu = new JMenu("Actions");
         menuAddBook = new JMenuItem("Add Book");
+        menuEditBook = new JMenuItem("Edit Book");
         JMenuItem borrowItem = new JMenuItem("Issue Loan");
         JMenuItem returnItem = new JMenuItem("Mark Returned");
         JMenuItem fineItem = new JMenuItem("Pay Fine");
         menuAddBook.addActionListener(e -> showAddBookDialog());
+        menuEditBook.addActionListener(e -> showEditBookDialog());
         borrowItem.addActionListener(e -> handleIssueLoan());
         returnItem.addActionListener(e -> handleReturnBook());
         fineItem.addActionListener(e -> handlePayFine());
         actionMenu.add(menuAddBook);
+        actionMenu.add(menuEditBook);
         actionMenu.add(borrowItem);
         actionMenu.add(returnItem);
         actionMenu.add(fineItem);
@@ -110,6 +118,9 @@ public class AdminLoanGUI extends JFrame {
         btnAddBook = new JButton("Add Book");
         btnAddBook.addActionListener(e -> showAddBookDialog());
 
+        btnEditBook = new JButton("Edit Book");
+        btnEditBook.addActionListener(e -> showEditBookDialog());
+
         JButton btnSave = new JButton("Save All");
         btnSave.addActionListener(e -> saveBooks());
 
@@ -117,6 +128,7 @@ public class AdminLoanGUI extends JFrame {
         bar.add(cmbRole);
         bar.addSeparator();
         bar.add(btnAddBook);
+        bar.add(btnEditBook);
         bar.add(btnSave);
 
         add(bar, BorderLayout.NORTH);
@@ -144,7 +156,15 @@ public class AdminLoanGUI extends JFrame {
                 new String[]{"Book ID", "Title", "Copies", "Status"}, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
-        JTable bookTable = new JTable(bookTableModel);
+        bookTable = new JTable(bookTableModel);
+        bookTable.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && bookTable.getSelectedRow() >= 0) {
+                    showEditBookDialog();
+                }
+            }
+        });
 
         panel.add(top, BorderLayout.NORTH);
         panel.add(new JScrollPane(bookTable), BorderLayout.CENTER);
@@ -265,6 +285,55 @@ public class AdminLoanGUI extends JFrame {
                 autoSave(false);
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void showEditBookDialog() {
+        int selectedRow = bookTable.getSelectedRow();
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this, "Please select a book from the table first.",
+                    "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String currentId = bookTableModel.getValueAt(selectedRow, 0).toString();
+        Book book = library.findBook(currentId);
+        if (book == null) {
+            JOptionPane.showMessageDialog(this, "Selected book not found.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        JTextField idField = new JTextField(book.getBookId());
+        JTextField titleField = new JTextField(book.getTitle());
+        JTextField totalField = new JTextField(String.valueOf(book.getTotalCopies()));
+        JTextField availField = new JTextField(String.valueOf(book.getAvailableCopies()));
+
+        Object[] fields = {
+                "Book ID:", idField,
+                "Title:", titleField,
+                "Total Copies:", totalField,
+                "Available Copies:", availField
+        };
+
+        int res = JOptionPane.showConfirmDialog(this, fields, "Edit Book", JOptionPane.OK_CANCEL_OPTION);
+        if (res == JOptionPane.OK_OPTION) {
+            try {
+                int total = Integer.parseInt(totalField.getText().trim());
+                int avail = Integer.parseInt(availField.getText().trim());
+
+                library.updateBook(book.getBookId(), idField.getText().trim(),
+                        titleField.getText().trim(), total, avail);
+                refreshAll();
+                autoSave(false);
+                JOptionPane.showMessageDialog(this, "Book updated successfully.");
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Copies must be valid numbers.",
+                        "Input Error", JOptionPane.ERROR_MESSAGE);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(),
+                        "Edit Error", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
