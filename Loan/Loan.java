@@ -1,3 +1,5 @@
+package Loan;
+
 import Book.Book;
 import Student.Student;
 
@@ -65,86 +67,39 @@ public class Loan {
 
     public void payFine(double amount) {
         if (amount <= 0) {
-            return;
+            throw new IllegalArgumentException("Payment amount must be greater than 0.");
         }
         this.fineAmount -= amount;
         if (this.fineAmount <= 0) {
             this.fineAmount = 0.0;
             this.finePaid = true;
+            if ("Overdue".equals(this.status)) {
+                this.status = "Returned";
+            }
         }
     }
 
-    // Getters & Setters
-    public String getLoanId() {
-        return loanId;
-    }
-
-    public void setLoanId(String loanId) {
-        this.loanId = loanId;
-    }
-
-    public Student getStudent() {
-        return student;
-    }
-
-    public void setStudent(Student student) {
-        this.student = student;
-    }
-
-    public Book getBook() {
-        return book;
-    }
-
-    public void setBook(Book book) {
-        this.book = book;
-    }
-
-    public String getBorrowDate() {
-        return borrowDate;
-    }
-
-    public void setBorrowDate(String borrowDate) {
-        this.borrowDate = borrowDate;
-    }
-
-    public String getDueDate() {
-        return dueDate;
-    }
-
-    public void setDueDate(String dueDate) {
-        this.dueDate = dueDate;
-    }
-
-    public String getReturnDate() {
-        return returnDate;
-    }
-
-    public void setReturnDate(String returnDate) {
-        this.returnDate = returnDate;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public double getFineAmount() {
-        return fineAmount;
-    }
+    public String getLoanId() { return loanId; }
+    public void setLoanId(String loanId) { this.loanId = loanId; }
+    public Student getStudent() { return student; }
+    public void setStudent(Student student) { this.student = student; }
+    public Book getBook() { return book; }
+    public void setBook(Book book) { this.book = book; }
+    public String getBorrowDate() { return borrowDate; }
+    public void setBorrowDate(String borrowDate) { this.borrowDate = borrowDate; }
+    public String getDueDate() { return dueDate; }
+    public void setDueDate(String dueDate) { this.dueDate = dueDate; }
+    public String getReturnDate() { return returnDate; }
+    public void setReturnDate(String returnDate) { this.returnDate = returnDate; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public double getFineAmount() { return fineAmount; }
 
     public void setFineAmount(double fineAmount) {
         this.fineAmount = Math.max(0.0, fineAmount);
         this.finePaid = (this.fineAmount == 0.0);
     }
 
-    public boolean isFinePaid() {
-        return finePaid;
-    }
-
-    public void setFinePaid(boolean finePaid) {
-        this.finePaid = finePaid;
-    }
+    public boolean isFinePaid() { return finePaid; }
+    public void setFinePaid(boolean finePaid) { this.finePaid = finePaid; }
 }

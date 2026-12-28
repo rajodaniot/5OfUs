@@ -1,238 +1,244 @@
+package Library;
 
 import Book.Book;
+import Loan.Loan;
 import Student.Student;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Library {
-    private static final int G_MAX_SIZE = 100;
-    private static final double finePerDay = 0.50;
+    private static final double FINE_PER_DAY = 0.50;
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-    private Student[] students;
-    private Book[] books;
-    private Loan[] loans;
+    private final List<Student> students = new ArrayList<>();
+    private final List<Book> books = new ArrayList<>();
+    private final List<Loan> loans = new ArrayList<>();
 
-    private int studentCount;
-    private int bookCount;
-    private int loanCount;
+    public void loadStudents(String fileName) throws IOException {
+        students.clear();
+        File file = new File(fileName);
+        if (!file.exists()) return;
 
-    private static final DateTimeFormatter FORMATTER =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd");
-
-    public Library() {
-        students = new Student[G_MAX_SIZE];
-        books = new Book[G_MAX_SIZE];
-        loans = new Loan[G_MAX_SIZE];
-
-        studentCount = 0;
-        bookCount = 0;
-        loanCount = 0;
-    }
-
-    public void loadStudents(String fileName) {
-        studentCount = 0;
-
-        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String line;
-
-            while ((line = reader.readLine()) != null && studentCount < G_MAX_SIZE) {
+            while ((line = reader.readLine()) != null) {
                 line = line.trim();
-
-                if (line.isEmpty() || line.startsWith("#")) {
-                    continue;
-                }
-
+                if (line.isEmpty() || line.startsWith("#")) continue;
                 String[] parts = line.split("\\|");
-
                 if (parts.length >= 3) {
-                    students[studentCount] = new Student(
-                            parts[0].trim(),
-                            parts[1].trim(),
-                            parts[2].trim());
-
-                    studentCount++;
+                    students.add(new Student(parts[0].trim(), parts[1].trim(), parts[2].trim()));
                 }
             }
-        } catch (IOException e) {
-            System.out.println("Unable to read " + fileName + ": " + e.getMessage());
         }
     }
 
-    public void loadStudent(String fileName) {
-        loadStudents(fileName);
-    }
+    public void loadBooks(String fileName) throws IOException {
+        books.clear();
+        File file = new File(fileName);
+        if (!file.exists()) return;
 
-    public void loadBook(String fileName) {
-        bookCount = 0;
-
-        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String line;
-
-            while ((line = reader.readLine()) != null && bookCount < G_MAX_SIZE) {
+            while ((line = reader.readLine()) != null) {
                 line = line.trim();
-
-                if (line.isEmpty() || line.startsWith("#")) {
-                    continue;
-                }
-
+                if (line.isEmpty() || line.startsWith("#")) continue;
                 String[] parts = line.split("\\|");
-
                 if (parts.length >= 2) {
-                    boolean available = parts.length < 3
-                            || Boolean.parseBoolean(parts[2].trim());
-
-                    books[bookCount] = new Book(
-                            parts[0].trim(),
-                            parts[1].trim(),
-                            available ? 1 : 0);
-
-                    bookCount++;
+                    boolean available = parts.length < 3 || Boolean.parseBoolean(parts[2].trim());
+                    Book book = new Book(parts[0].trim(), parts[1].trim(), 1);
+                    book.setAvailable(available);
+                    books.add(book);
                 }
             }
-        } catch (IOException e) {
-            System.out.println("Unable to read " + fileName + ": " + e.getMessage());
         }
     }
 
-    public void loadBooks(String fileName) {
-        loadBook(fileName);
+    public void saveBooks(String fileName) throws IOException {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))) {
+            for (Book b : books) {
+                writer.write(b.getBookId() + "|" + b.getTitle() + "|" + b.isAvailable());
+                writer.newLine();
+            }
+        }
+    }
+
+    public void saveLoans(String fileName) throws IOException {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))) {
+            for (Loan l : loans) {
+                String studentId = l.getStudent() != null ? l.getStudent().getStudentId() : "";
+                String bookId = l.getBook() != null ? l.getBook().getBookId() : "";
+                String returnDate = l.getReturnDate() == null ? "null" : l.getReturnDate();
+
+                String line = String.join("|",
+                        l.getLoanId(),
+                        studentId,
+                        bookId,
+                        l.getBorrowDate(),
+                        l.getDueDate(),
+                        returnDate,
+                        l.getStatus(),
+                        String.valueOf(l.getFineAmount()),
+                        String.valueOf(l.isFinePaid())
+                );
+                writer.write(line);
+                writer.newLine();
+            }
+        }
+    }
+
+    public void loadLoans(String fileName) throws IOException {
+        loans.clear();
+        File file = new File(fileName);
+        if (!file.exists()) return;
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith("#")) continue;
+
+                String[] p = line.split("\\|");
+                if (p.length < 9) continue;
+
+                String loanId = p[0].trim();
+                Student student = findStudent(p[1].trim());
+                Book book = findBook(p[2].trim());
+                String borrowDate = p[3].trim();
+                String dueDate = p[4].trim();
+                String returnDate = "null".equalsIgnoreCase(p[5].trim()) ? null : p[5].trim();
+                String status = p[6].trim();
+                double fineAmount = Double.parseDouble(p[7].trim());
+                boolean finePaid = Boolean.parseBoolean(p[8].trim());
+
+                Loan loan = new Loan(loanId, student, book, borrowDate, dueDate);
+                loan.setReturnDate(returnDate);
+                loan.setStatus(status);
+                loan.setFineAmount(fineAmount);
+                loan.setFinePaid(finePaid);
+
+                loans.add(loan);
+            }
+        }
+    }
+
+    public void addBook(Book book) {
+        if (book == null || book.getBookId().isEmpty() || book.getTitle().isEmpty()) {
+            throw new IllegalArgumentException("Book ID and title are required.");
+        }
+        if (findBook(book.getBookId()) != null) {
+            throw new IllegalArgumentException("Duplicate Book ID: " + book.getBookId());
+        }
+        books.add(book);
     }
 
     public Book searchBook(String keyword) {
-        if (keyword == null) {
-            return null;
-        }
-
-        String search = keyword.trim().toLowerCase();
-
-        if (search.isEmpty()) {
-            return null;
-        }
-
-        for (int i = 0; i < bookCount; i++) {
-            if (books[i].getBookId().equalsIgnoreCase(search)
-                    || books[i].getTitle().toLowerCase().contains(search)) {
-                return books[i];
+        if (keyword == null || keyword.trim().isEmpty()) return null;
+        String q = keyword.trim().toLowerCase();
+        for (Book b : books) {
+            if (b.getBookId().toLowerCase().equals(q) || b.getTitle().toLowerCase().contains(q)) {
+                return b;
             }
         }
-
         return null;
     }
 
-    public Loan borrowBook(String studentId, String bookId) {
+    public Loan borrowBook(String studentId, String bookId, String borrowDateStr, String dueDateStr) {
         Student student = findStudent(studentId);
+        if (student == null) throw new IllegalArgumentException("Student not found: " + studentId);
+
         Book book = findBook(bookId);
+        if (book == null) throw new IllegalArgumentException("Book not found: " + bookId);
+        if (!book.isAvailable()) throw new IllegalStateException("Book is Not Available.");
 
-        if (student == null || book == null || !book.isAvailable()) {
-            return null;
-        }
-
-        if (loanCount >= G_MAX_SIZE) {
-            return null;
-        }
-
-        LocalDate borrowDate = LocalDate.now();
-
-        String loanId = "L" + String.format("%03d", loanCount + 1);
-
-        Loan loan = new Loan(
-                loanId,
-                student,
-                book,
-                borrowDate.format(FORMATTER),
-                borrowDate.plusDays(7).format(FORMATTER));
-
+        String loanId = generateNextLoanId();
+        Loan loan = new Loan(loanId, student, book, borrowDateStr, dueDateStr);
         book.decreaseAvailable();
-        loans[loanCount] = loan;
-        loanCount++;
-
+        loans.add(loan);
         return loan;
     }
 
-    public void returnBook(String loanId) {
+    private String generateNextLoanId() {
+        int max = 0;
+        for (Loan l : loans) {
+            String id = l.getLoanId();
+            if (id != null && id.startsWith("L")) {
+                try {
+                    int num = Integer.parseInt(id.substring(1).trim());
+                    if (num > max) max = num;
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        return String.format("L%03d", max + 1);
+    }
+
+    public Loan returnBook(String loanId, String returnDateStr) {
         Loan loan = findLoan(loanId);
+        if (loan == null) throw new IllegalArgumentException("Loan ID not found: " + loanId);
+        if (loan.getReturnDate() != null) throw new IllegalStateException("Loan already returned.");
 
-        if (loan == null || loan.getReturnDate() != null) {
-            return;
+        loan.markReturned(returnDateStr);
+        if (loan.getBook() != null) {
+            loan.getBook().increaseAvailable();
         }
-
-        loan.markReturned(LocalDate.now().format(FORMATTER));
-        loan.getBook().increaseAvailable();
-
-        int daysLate = loan.daysLate();
-
-        if (daysLate > 0) {
-            loan.setFineAmount(daysLate * finePerDay);
+        int late = loan.daysLate();
+        if (late > 0 && !loan.isFinePaid()) {
+            loan.setFineAmount(late * FINE_PER_DAY);
         }
+        return loan;
     }
 
     public double calculateFine(String loanId) {
         Loan loan = findLoan(loanId);
-
-        if (loan == null) {
-            return 0.0;
+        if (loan == null) throw new IllegalArgumentException("Loan ID not found: " + loanId);
+        int late = loan.daysLate();
+        if (late > 0 && !loan.isFinePaid()) {
+            loan.setFineAmount(late * FINE_PER_DAY);
         }
-
-        int daysLate = loan.daysLate();
-
-        if (daysLate > 0) {
-            loan.setFineAmount(daysLate * finePerDay);
-        }
-
         return loan.getFineAmount();
     }
 
     public void recordFinePayment(String loanId, double amount) {
         Loan loan = findLoan(loanId);
-
-        if (loan != null) {
-            loan.payFine(amount);
-        }
+        if (loan == null) throw new IllegalArgumentException("Loan ID not found: " + loanId);
+        loan.payFine(amount);
     }
 
-    private Student findStudent(String studentId) {
-        if (studentId == null) {
-            return null;
+    public Student findStudent(String studentId) {
+        if (studentId == null) return null;
+        for (Student s : students) {
+            if (s.getStudentId().equalsIgnoreCase(studentId.trim())) return s;
         }
-
-        for (int i = 0; i < studentCount; i++) {
-            if (students[i].getStudentId().equalsIgnoreCase(studentId.trim())) {
-                return students[i];
-            }
-        }
-
         return null;
     }
 
-    private Book findBook(String bookId) {
-        if (bookId == null) {
-            return null;
+    public Book findBook(String bookId) {
+        if (bookId == null) return null;
+        for (Book b : books) {
+            if (b.getBookId().equalsIgnoreCase(bookId.trim())) return b;
         }
-
-        for (int i = 0; i < bookCount; i++) {
-            if (books[i].getBookId().equalsIgnoreCase(bookId.trim())) {
-                return books[i];
-            }
-        }
-
         return null;
     }
 
-    private Loan findLoan(String loanId) {
-        if (loanId == null) {
-            return null;
+    public Loan findLoan(String loanId) {
+        if (loanId == null) return null;
+        for (Loan l : loans) {
+            if (l.getLoanId().equalsIgnoreCase(loanId.trim())) return l;
         }
-
-        for (int i = 0; i < loanCount; i++) {
-            if (loans[i].getLoanId().equalsIgnoreCase(loanId.trim())) {
-                return loans[i];
-            }
-        }
-
         return null;
     }
+
+    public List<Student> getStudents() { return students; }
+    public List<Book> getBooks() { return books; }
+    public List<Loan> getLoans() { return loans; }
+    public static String todayStr() { return LocalDate.now().format(FORMATTER); }
 }

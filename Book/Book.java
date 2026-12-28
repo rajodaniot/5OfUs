@@ -10,14 +10,34 @@ public class Book {
     public Book(String bookId, String title, int totalCopies) {
         this.bookId = bookId;
         this.title = title;
-        this.totalCopies = totalCopies;
-        this.availableCopies = totalCopies;
-        this.isAvailable = totalCopies > 0;
+        this.totalCopies = Math.max(0, totalCopies);
+        this.availableCopies = this.totalCopies;
+        updateAvailability();
+    }
 
+    public Book(String bookId, String title, int availableCopies, int totalCopies) {
+        this.bookId = bookId;
+        this.title = title;
+        this.totalCopies = Math.max(0, totalCopies);
+        this.availableCopies = Math.max(0, Math.min(availableCopies, this.totalCopies));
+        updateAvailability();
     }
 
     public boolean isAvailable() {
         return isAvailable;
+    }
+
+    public String getAvailabilityText() {
+        return isAvailable ? "Available" : "Not Available";
+    }
+
+    public void setAvailable(boolean available) {
+        if (available && availableCopies == 0 && totalCopies > 0) {
+            availableCopies = totalCopies;
+        } else if (!available) {
+            availableCopies = 0;
+        }
+        updateAvailability();
     }
 
     public void decreaseAvailable() {
@@ -34,46 +54,22 @@ public class Book {
         updateAvailability();
     }
 
-    public void removeCopies(int qty) {
-        if (qty <= 0) {
-            System.out.println("Quantity must be more than 0.");
-            return;
-        }
-        if (qty > availableCopies) {
-            System.out.println("Cannot remove " + qty + " copies. Only "
-                    + availableCopies + " copies are available.");
-            return;
+    public boolean removeCopies(int qty) {
+        if (qty <= 0 || qty > availableCopies) {
+            return false;
         }
         totalCopies -= qty;
         availableCopies -= qty;
         updateAvailability();
-    }
-
-    public void displayDetails() {
-        System.out.println("Book ID          : " + bookId);
-        System.out.println("Title            : " + title);
-        System.out.println("Available Copies : " + availableCopies);
-        System.out.println("Total Copies     : " + totalCopies);
-        System.out.println("Status           : " + (isAvailable ? "Available" : "Not Available"));
+        return true;
     }
 
     private void updateAvailability() {
         isAvailable = availableCopies > 0;
     }
 
-    public String getBookId() {
-        return bookId;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public int getAvailableCopies() {
-        return availableCopies;
-    }
-
-    public int getTotalCopies() {
-        return totalCopies;
-    }
+    public String getBookId() { return bookId; }
+    public String getTitle() { return title; }
+    public int getAvailableCopies() { return availableCopies; }
+    public int getTotalCopies() { return totalCopies; }
 }

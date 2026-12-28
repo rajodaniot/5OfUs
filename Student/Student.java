@@ -11,17 +11,9 @@ public class Student {
         this.className = className;
     }
 
-    public String getStudentId() {
-        return studentId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getClassName() {
-        return className;
-    }
+    public String getStudentId() { return studentId; }
+    public String getName() { return name; }
+    public String getClassName() { return className; }
 
     public String getDetails() {
         return studentId + " | " + name + " | " + className;
