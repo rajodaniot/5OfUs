@@ -186,13 +186,20 @@ public class Library {
         if (loan == null) throw new IllegalArgumentException("Loan ID not found: " + loanId);
         if (loan.getReturnDate() != null) throw new IllegalStateException("Loan already returned.");
 
-        loan.markReturned(returnDateStr);
+        loan.markReturned(returnDateStr, FINE_PER_DAY);
         if (loan.getBook() != null) {
             loan.getBook().increaseAvailable();
         }
+
         int late = loan.daysLate();
-        if (late > 0 && !loan.isFinePaid()) {
+        if (late > 0) {
             loan.setFineAmount(late * FINE_PER_DAY);
+            loan.setFinePaid(false);
+            loan.setStatus("Overdue");
+        } else {
+            loan.setFineAmount(0.0);
+            loan.setFinePaid(true);
+            loan.setStatus("Returned");
         }
         return loan;
     }

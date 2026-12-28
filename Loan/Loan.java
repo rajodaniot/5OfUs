@@ -32,13 +32,33 @@ public class Loan {
         this.finePaid = false;
     }
 
-    public void markReturned(String returnDate) {
+    public void markReturned(String returnDate, double finePerDay) {
         this.returnDate = returnDate;
-        if (isOverdue(returnDate)) {
+
+        if (returnDate == null || returnDate.isEmpty() || dueDate == null || dueDate.isEmpty()) {
+            this.status = "Returned";
+            this.fineAmount = 0.0;
+            this.finePaid = true;
+            return;
+        }
+
+        LocalDate due = LocalDate.parse(dueDate, FORMATTER);
+        LocalDate ret = LocalDate.parse(returnDate, FORMATTER);
+
+        if (ret.isAfter(due)) {
+            long late = ChronoUnit.DAYS.between(due, ret);
             this.status = "Overdue";
+            this.fineAmount = late * finePerDay;
+            this.finePaid = false;
         } else {
             this.status = "Returned";
+            this.fineAmount = 0.0;
+            this.finePaid = true;
         }
+    }
+
+    public void markReturned(String returnDate) {
+        markReturned(returnDate, 0.50);
     }
 
     public boolean isOverdue(String currentDate) {

@@ -104,8 +104,8 @@ public class AdminLoanGUI extends JFrame {
         JToolBar bar = new JToolBar();
         bar.setFloatable(false);
 
-        cmbRole = new JComboBox<>(new String[]{"Librarian", "Student"});
-        cmbRole.addActionListener(e -> applyRolePermissions());
+        cmbRole = new JComboBox<>(new String[]{"Librarian"});
+        cmbRole.setEnabled(false);
 
         btnAddBook = new JButton("Add Book");
         btnAddBook.addActionListener(e -> showAddBookDialog());
@@ -120,12 +120,6 @@ public class AdminLoanGUI extends JFrame {
         bar.add(btnSave);
 
         add(bar, BorderLayout.NORTH);
-    }
-
-    private void applyRolePermissions() {
-        boolean isLibrarian = "Librarian".equals(cmbRole.getSelectedItem());
-        btnAddBook.setEnabled(isLibrarian);
-        menuAddBook.setEnabled(isLibrarian);
     }
 
     private void initTabs() {
@@ -240,7 +234,6 @@ public class AdminLoanGUI extends JFrame {
             LocalDate borrow = LocalDate.parse(raw);
             txtDueDate.setText(borrow.plusDays(DEFAULT_LOAN_DAYS).toString());
         } catch (DateTimeParseException ignored) {
-            // Biar handleIssueLoan beri amaran format tarikh jika masih tidak sah
         }
     }
 
@@ -292,20 +285,20 @@ public class AdminLoanGUI extends JFrame {
             borrowDate = LocalDate.parse(txtBorrowDate.getText().trim());
             dueDate = LocalDate.parse(txtDueDate.getText().trim());
         } catch (DateTimeParseException ex) {
-            JOptionPane.showMessageDialog(this, "Format tarikh mesti yyyy-MM-dd.",
+            JOptionPane.showMessageDialog(this, "Date format must be yyyy-MM-dd.",
                     "Date Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         if (dueDate.isBefore(borrowDate)) {
-            JOptionPane.showMessageDialog(this, "Due Date tidak boleh lebih awal daripada Borrow Date.",
+            JOptionPane.showMessageDialog(this, "Due Date cannot be earlier than Borrow Date.",
                     "Date Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         if (hasUnresolvedOverdue(studentId)) {
             JOptionPane.showMessageDialog(this,
-                    "Pelajar ini masih ada pinjaman Overdue / denda belum selesai.",
+                    "This student still has an overdue loan or unpaid fine.",
                     "Borrow Blocked", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -326,7 +319,7 @@ public class AdminLoanGUI extends JFrame {
         try {
             returnDate = LocalDate.parse(txtReturnDate.getText().trim());
         } catch (DateTimeParseException ex) {
-            JOptionPane.showMessageDialog(this, "Format Return Date mesti yyyy-MM-dd.",
+            JOptionPane.showMessageDialog(this, "Return Date format must be yyyy-MM-dd.",
                     "Date Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -336,7 +329,7 @@ public class AdminLoanGUI extends JFrame {
             try {
                 LocalDate borrowDate = LocalDate.parse(existing.getBorrowDate());
                 if (returnDate.isBefore(borrowDate)) {
-                    JOptionPane.showMessageDialog(this, "Return Date tidak boleh lebih awal daripada Borrow Date.",
+                    JOptionPane.showMessageDialog(this, "Return Date cannot be earlier than Borrow Date.",
                             "Date Error", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
@@ -419,10 +412,19 @@ public class AdminLoanGUI extends JFrame {
         loanTableModel.setRowCount(0);
         String today = LocalDate.now().toString();
         for (Loan l : library.getLoans()) {
-            if (l.getReturnDate() == null && l.isOverdue(today) && !l.isFinePaid()) {
-                l.setStatus("Overdue");
-                l.setFineAmount(l.daysLate() * FINE_PER_DAY);
+            if (l.getReturnDate() == null) {
+                if (l.isOverdue(today) && !l.isFinePaid()) {
+                    l.setStatus("Overdue");
+                    l.setFineAmount(l.daysLate() * FINE_PER_DAY);
+                }
+            } else {
+                if (l.daysLate() <= 0) {
+                    l.setFineAmount(0.0);
+                    l.setFinePaid(true);
+                    l.setStatus("Returned");
+                }
             }
+
             String studentText = l.getStudent() != null
                     ? l.getStudent().getStudentId() + " - " + l.getStudent().getName()
                     : "-";
