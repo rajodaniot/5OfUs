@@ -1,20 +1,20 @@
-B001|Pengembaraan Hutan Ajaib|false
-B002|Sains Tahun 1: Kenali Alam|true
-B003|Cerita Teladan Sang Kancil|true
-B004|Asas Matematik Pintar|false
-B005|Rahsia Pulau Tersembunyi|true
-B006|Kamus Bergambar Bahasa Melayu|true
-B007|Penjelajah Angkasa Lepas|true
-B008|Legenda Batu Belah Batu Bertangkup|false
-B009|Eksperimen Sains Mudah di Rumah|true
-B010|Kisah Benar Tokoh Dunia|true
-B011|Misteri Rumah Di Hujung Lorong|true
-B012|Belajar Bahasa Inggeris Dengan Mudah|true
-B013|Pahlawan Cilik Rimba|true
-B014|Atlas Dunia Kanak-Kanak|true
-B015|Catatan Harian Si Comel|true
-B016|Teka-Teki Minda Cerdas|true
-B017|Alam Hidupan Laut Dalam|true
-B018|Pantun dan Syair Warisan|true
-B019|Kembara Masa Ke Zaman Dinosaur|true
-B020|Panduan Bijak Mengurus Masa|true
+B001|Pengembaraan Hutan Ajaib|1|1
+B002|Sains Tahun 1: Kenali Alam|1|1
+B003|Cerita Teladan Sang Kancil|1|1
+B004|Asas Matematik Pintar|1|1
+B005|Rahsia Pulau Tersembunyi|1|1
+B006|Kamus Bergambar Bahasa Melayu|1|1
+B007|Penjelajah Angkasa Lepas|1|1
+B008|Legenda Batu Belah Batu Bertangkup|1|1
+B009|Eksperimen Sains Mudah di Rumah|1|1
+B010|Kisah Benar Tokoh Dunia|1|1
+B011|Misteri Rumah Di Hujung Lorong|1|1
+B012|Belajar Bahasa Inggeris Dengan Mudah|1|1
+B013|Pahlawan Cilik Rimba|1|1
+B014|Atlas Dunia Kanak-Kanak|1|1
+B015|Catatan Harian Si Comel|1|1
+B016|Teka-Teki Minda Cerdas|1|1
+B017|Alam Hidupan Laut Dalam|1|1
+B018|Pantun dan Syair Warisan|1|1
+B019|Kembara Masa Ke Zaman Dinosaur|1|1
+B020|Panduan Bijak Mengurus Masa|1|1
