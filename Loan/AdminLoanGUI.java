@@ -7,15 +7,16 @@ import Student.Student;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.event.*;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
-public class AdminLoanGUI extends JFrame {
+public class AdminLoanGUI extends JFrame implements ActionListener {
     private static final String STUDENTS_FILE = "students.txt";
     private static final String BOOKS_FILE = "books.txt";
     private static final String LOANS_FILE = "loans.txt";
@@ -23,10 +24,17 @@ public class AdminLoanGUI extends JFrame {
     private static final int DEFAULT_LOAN_DAYS = 7;
 
     private final Library library = new Library();
+    private boolean dataLoaded = false;
 
     private JComboBox<String> cmbRole;
     private JComboBox<String> cmbStudents;
     private JComboBox<String> cmbBooks;
+
+    private JComboBox<String> cmbStudentClassFilter;
+    private JTextField txtSearchStudent;
+    private JTable studentTable;
+    private DefaultTableModel studentTableModel;
+    private DefaultTableModel studentLoanHistoryModel;
 
     private JTextField txtLoanId;
     private JTextField txtBorrowDate;
@@ -48,7 +56,7 @@ public class AdminLoanGUI extends JFrame {
 
     public AdminLoanGUI() {
         setTitle("Primary School Library Management System");
-        setSize(1020, 620);
+        setSize(1080, 660);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(8, 8));
@@ -61,11 +69,13 @@ public class AdminLoanGUI extends JFrame {
     }
 
     private void loadData() {
+        dataLoaded = false;
         try {
             library.loadStudents(STUDENTS_FILE);
             library.loadBooks(BOOKS_FILE);
             library.loadLoans(LOANS_FILE);
-        } catch (IOException e) {
+            dataLoaded = true;
+        } catch (IOException | RuntimeException e) {
             JOptionPane.showMessageDialog(this, "Error loading files: " + e.getMessage(),
                     "File Error", JOptionPane.ERROR_MESSAGE);
         }
@@ -116,13 +126,13 @@ public class AdminLoanGUI extends JFrame {
         cmbRole.setEnabled(false);
 
         btnAddBook = new JButton("Add Book");
-        btnAddBook.addActionListener(e -> showAddBookDialog());
+        btnAddBook.addActionListener(this);
 
         btnEditBook = new JButton("Edit Book");
-        btnEditBook.addActionListener(e -> showEditBookDialog());
+        btnEditBook.addActionListener(this);
 
         JButton btnSave = new JButton("Save All");
-        btnSave.addActionListener(e -> saveBooks());
+        btnSave.addActionListener(this);
 
         bar.add(new JLabel("Role: "));
         bar.add(cmbRole);
@@ -134,10 +144,23 @@ public class AdminLoanGUI extends JFrame {
         add(bar, BorderLayout.NORTH);
     }
 
+    // Event handler for the three toolbar buttons
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == btnAddBook) {
+            showAddBookDialog();
+        } else if (e.getSource() == btnEditBook) {
+            showEditBookDialog();
+        } else {
+            saveBooks();
+        }
+    }
+
     private void initTabs() {
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Books & Search", buildBooksPanel());
         tabs.addTab("Loans & Fines", buildLoansPanel());
+        tabs.addTab("Students", buildStudentsPanel());
         add(tabs, BorderLayout.CENTER);
     }
 
@@ -247,6 +270,75 @@ public class AdminLoanGUI extends JFrame {
         return panel;
     }
 
+    private JPanel buildStudentsPanel() {
+        JPanel panel = new JPanel(new BorderLayout(8, 8));
+
+        JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+        filterPanel.setBorder(BorderFactory.createTitledBorder("Students by Class & Borrowed Books"));
+
+        cmbStudentClassFilter = new JComboBox<>();
+        cmbStudentClassFilter.addItemListener(e -> {
+            if (e.getStateChange() == ItemEvent.SELECTED) {
+                refreshStudentTable();
+            }
+        });
+
+        txtSearchStudent = new JTextField(22);
+        txtSearchStudent.addActionListener(e -> refreshStudentTable());
+
+        JButton btnSearch = new JButton("Filter");
+        btnSearch.addActionListener(e -> refreshStudentTable());
+
+        JButton btnReset = new JButton("Reset");
+        btnReset.addActionListener(e -> {
+            if (cmbStudentClassFilter.getItemCount() > 0) {
+                cmbStudentClassFilter.setSelectedIndex(0);
+            }
+            txtSearchStudent.setText("");
+            refreshStudentTable();
+        });
+
+        filterPanel.add(new JLabel("Class:"));
+        filterPanel.add(cmbStudentClassFilter);
+        filterPanel.add(new JLabel("Student Name / ID:"));
+        filterPanel.add(txtSearchStudent);
+        filterPanel.add(btnSearch);
+        filterPanel.add(btnReset);
+
+        studentTableModel = new DefaultTableModel(
+                new String[]{
+                        "Class", "Student ID", "Student Name",
+                        "Active Borrowed Books", "Total Loans", "Unpaid Fine (RM)"
+                }, 0) {
+            @Override public boolean isCellEditable(int r, int c) { return false; }
+        };
+        studentTable = new JTable(studentTableModel);
+        studentTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                refreshSelectedStudentLoans();
+            }
+        });
+
+        studentLoanHistoryModel = new DefaultTableModel(
+                new String[]{
+                        "Loan ID", "Book", "Borrow Date", "Due Date",
+                        "Return Date", "Status", "Fine (RM)", "Paid"
+                }, 0) {
+            @Override public boolean isCellEditable(int r, int c) { return false; }
+        };
+        JTable historyTable = new JTable(studentLoanHistoryModel);
+
+        JPanel historyPanel = new JPanel(new BorderLayout());
+        historyPanel.setBorder(BorderFactory.createTitledBorder("Selected Student's Borrowed Books"));
+        historyPanel.setPreferredSize(new Dimension(0, 210));
+        historyPanel.add(new JScrollPane(historyTable), BorderLayout.CENTER);
+
+        panel.add(filterPanel, BorderLayout.NORTH);
+        panel.add(new JScrollPane(studentTable), BorderLayout.CENTER);
+        panel.add(historyPanel, BorderLayout.SOUTH);
+        return panel;
+    }
+
     private void syncDueDateFromBorrowDate() {
         String raw = txtBorrowDate.getText().trim();
         if (raw.isEmpty()) return;
@@ -260,14 +352,21 @@ public class AdminLoanGUI extends JFrame {
     private boolean hasUnresolvedOverdue(String studentId) {
         for (Loan existing : library.getLoans()) {
             if (existing.getStudent() != null
-                    && existing.getStudent().getStudentId().equalsIgnoreCase(studentId)
-                    && existing.getReturnDate() == null
-                    && ("Overdue".equalsIgnoreCase(existing.getStatus())
-                        || (!existing.isFinePaid() && existing.getFineAmount() > 0))) {
-                return true;
+                    && existing.getStudent().getStudentId().equalsIgnoreCase(studentId)) {
+                boolean unpaid = !existing.isFinePaid() && existing.getFineAmount() > 0;
+                boolean stillOverdue = existing.getReturnDate() == null
+                        && "Overdue".equalsIgnoreCase(existing.getStatus());
+                if (unpaid || stillOverdue) return true;
             }
         }
         return false;
+    }
+
+    private String formatPaidStatus(Loan l) {
+        if (l.getFineAmount() > 0) {
+            return l.isFinePaid() ? "Yes" : "No";
+        }
+        return l.isFinePaid() ? "Yes" : "-";
     }
 
     private void showAddBookDialog() {
@@ -430,6 +529,10 @@ public class AdminLoanGUI extends JFrame {
     }
 
     private void autoSave(boolean showSuccessDialog) {
+        if (!dataLoaded) {
+            JOptionPane.showMessageDialog(this, "Not saved: files did not load correctly.");
+            return;
+        }
         try {
             library.saveBooks(BOOKS_FILE);
             library.saveLoans(LOANS_FILE);
@@ -458,9 +561,33 @@ public class AdminLoanGUI extends JFrame {
             }
         }
 
-        txtLoanId.setText(String.format("L%03d", library.getLoans().size() + 1));
+        refreshStudentClassFilter();
+        txtLoanId.setText(library.getNextLoanId());
         refreshBookTable();
         refreshLoanTable();
+        refreshStudentTable();
+    }
+
+    private void refreshStudentClassFilter() {
+        if (cmbStudentClassFilter == null) return;
+        String previous = (String) cmbStudentClassFilter.getSelectedItem();
+
+        Set<String> classNames = new TreeSet<>();
+        for (Student s : library.getStudents()) {
+            if (s.getClassName() != null && !s.getClassName().trim().isEmpty()) {
+                classNames.add(s.getClassName().trim());
+            }
+        }
+
+        cmbStudentClassFilter.removeAllItems();
+        cmbStudentClassFilter.addItem("All Classes");
+        for (String cls : classNames) {
+            cmbStudentClassFilter.addItem(cls);
+        }
+
+        if (previous != null) {
+            cmbStudentClassFilter.setSelectedItem(previous);
+        }
     }
 
     private void refreshBookTable() {
@@ -489,7 +616,7 @@ public class AdminLoanGUI extends JFrame {
             } else {
                 if (l.daysLate() <= 0) {
                     l.setFineAmount(0.0);
-                    l.setFinePaid(true);
+                    l.setFinePaid(false);
                     l.setStatus("Returned");
                 }
             }
@@ -508,8 +635,105 @@ public class AdminLoanGUI extends JFrame {
                     l.getReturnDate() == null ? "-" : l.getReturnDate(),
                     l.getStatus(), l.daysLate(),
                     String.format("%.2f", l.getFineAmount()),
-                    l.isFinePaid() ? "Yes" : "No"
+                    formatPaidStatus(l)
             });
+        }
+    }
+
+    private void refreshStudentTable() {
+        if (studentTableModel == null) return;
+        String selectedStudentId = getSelectedStudentId();
+        studentTableModel.setRowCount(0);
+
+        String selectedClass = cmbStudentClassFilter == null || cmbStudentClassFilter.getSelectedItem() == null
+                ? "All Classes"
+                : cmbStudentClassFilter.getSelectedItem().toString();
+        String query = txtSearchStudent == null ? "" : txtSearchStudent.getText().trim().toLowerCase();
+
+        for (Student s : library.getStudents()) {
+            String className = s.getClassName() != null ? s.getClassName().trim() : "-";
+            boolean classMatch = "All Classes".equals(selectedClass) || className.equalsIgnoreCase(selectedClass);
+            boolean queryMatch = query.isEmpty()
+                    || s.getName().toLowerCase().contains(query)
+                    || s.getStudentId().toLowerCase().contains(query);
+            if (!classMatch || !queryMatch) continue;
+
+            List<String> activeBooks = new ArrayList<>();
+            int totalLoans = 0;
+            double unpaidFine = 0.0;
+
+            for (Loan l : library.getLoans()) {
+                if (l.getStudent() != null && l.getStudent().getStudentId().equalsIgnoreCase(s.getStudentId())) {
+                    totalLoans++;
+                    if (l.getReturnDate() == null) {
+                        String title = l.getBook() != null ? l.getBook().getTitle() : l.getLoanId();
+                        activeBooks.add(title);
+                    }
+                    if (!l.isFinePaid() && l.getFineAmount() > 0) {
+                        unpaidFine += l.getFineAmount();
+                    }
+                }
+            }
+
+            String borrowedSummary = activeBooks.isEmpty() ? "-" : String.join(", ", activeBooks);
+            studentTableModel.addRow(new Object[]{
+                    className,
+                    s.getStudentId(),
+                    s.getName(),
+                    borrowedSummary,
+                    totalLoans,
+                    String.format("%.2f", unpaidFine)
+            });
+        }
+
+        if (studentTableModel.getRowCount() > 0) {
+            int rowToSelect = 0;
+            if (selectedStudentId != null) {
+                for (int i = 0; i < studentTableModel.getRowCount(); i++) {
+                    if (selectedStudentId.equalsIgnoreCase(studentTableModel.getValueAt(i, 1).toString())) {
+                        rowToSelect = i;
+                        break;
+                    }
+                }
+            }
+            studentTable.setRowSelectionInterval(rowToSelect, rowToSelect);
+        } else if (studentLoanHistoryModel != null) {
+            studentLoanHistoryModel.setRowCount(0);
+        }
+
+        refreshSelectedStudentLoans();
+    }
+
+    private String getSelectedStudentId() {
+        if (studentTable == null) return null;
+        int row = studentTable.getSelectedRow();
+        if (row < 0 || row >= studentTableModel.getRowCount()) return null;
+        return studentTableModel.getValueAt(row, 1).toString();
+    }
+
+    private void refreshSelectedStudentLoans() {
+        if (studentLoanHistoryModel == null) return;
+        studentLoanHistoryModel.setRowCount(0);
+
+        String studentId = getSelectedStudentId();
+        if (studentId == null) return;
+
+        for (Loan l : library.getLoans()) {
+            if (l.getStudent() != null && l.getStudent().getStudentId().equalsIgnoreCase(studentId)) {
+                String bookText = l.getBook() != null
+                        ? l.getBook().getBookId() + " - " + l.getBook().getTitle()
+                        : "-";
+                studentLoanHistoryModel.addRow(new Object[]{
+                        l.getLoanId(),
+                        bookText,
+                        l.getBorrowDate(),
+                        l.getDueDate(),
+                        l.getReturnDate() == null ? "-" : l.getReturnDate(),
+                        l.getStatus(),
+                        String.format("%.2f", l.getFineAmount()),
+                        formatPaidStatus(l)
+                });
+            }
         }
     }
 }

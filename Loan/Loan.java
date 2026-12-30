@@ -38,7 +38,7 @@ public class Loan {
         if (returnDate == null || returnDate.isEmpty() || dueDate == null || dueDate.isEmpty()) {
             this.status = "Returned";
             this.fineAmount = 0.0;
-            this.finePaid = true;
+            this.finePaid = false;
             return;
         }
 
@@ -53,10 +53,11 @@ public class Loan {
         } else {
             this.status = "Returned";
             this.fineAmount = 0.0;
-            this.finePaid = true;
+            this.finePaid = false;
         }
     }
 
+    // Method overloading
     public void markReturned(String returnDate) {
         markReturned(returnDate, 0.50);
     }
@@ -86,8 +87,17 @@ public class Loan {
     }
 
     public void payFine(double amount) {
+        if (returnDate == null) {
+            throw new IllegalStateException("Return the book before paying the fine.");
+        }
+        if (fineAmount <= 0) {
+            throw new IllegalStateException("There is no unpaid fine.");
+        }
         if (amount <= 0) {
             throw new IllegalArgumentException("Payment amount must be greater than 0.");
+        }
+        if (amount > fineAmount) {
+            throw new IllegalArgumentException("Amount is more than the fine.");
         }
         this.fineAmount -= amount;
         if (this.fineAmount <= 0) {
@@ -117,7 +127,6 @@ public class Loan {
 
     public void setFineAmount(double fineAmount) {
         this.fineAmount = Math.max(0.0, fineAmount);
-        this.finePaid = (this.fineAmount == 0.0);
     }
 
     public boolean isFinePaid() { return finePaid; }

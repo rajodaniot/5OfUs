@@ -1,31 +1,30 @@
 package Book;
 
-public class Book {
-    private String bookId;
-    private String title;
+public class Book extends LibraryItem {          // Inheritance
     private int availableCopies;
     private int totalCopies;
     private boolean isAvailable;
 
     public Book(String bookId, String title, int totalCopies) {
-        this.bookId = bookId;
-        this.title = title;
-        this.totalCopies = Math.max(0, totalCopies);
-        this.availableCopies = this.totalCopies;
-        updateAvailability();
+        this(bookId, title, totalCopies, totalCopies);   // Constructor overloading
     }
 
     public Book(String bookId, String title, int availableCopies, int totalCopies) {
-        this.bookId = bookId;
-        this.title = title;
+        super(bookId, title);
         this.totalCopies = Math.max(0, totalCopies);
         this.availableCopies = Math.max(0, Math.min(availableCopies, this.totalCopies));
         updateAvailability();
     }
 
-    public boolean isAvailable() {
-        return isAvailable;
+    @Override                                     // Polymorphism (overriding)
+    public String getItemType() { return "Book"; }
+
+    @Override
+    public String toFileString() {
+        return getBookId() + "|" + getTitle() + "|" + availableCopies + "|" + totalCopies;
     }
+
+    public boolean isAvailable() { return isAvailable; }
 
     public String getAvailabilityText() {
         return isAvailable ? "Available" : "Not Available";
@@ -68,18 +67,8 @@ public class Book {
         isAvailable = availableCopies > 0;
     }
 
-    public String getBookId() { return bookId; }
-    public String getTitle() { return title; }
     public int getAvailableCopies() { return availableCopies; }
     public int getTotalCopies() { return totalCopies; }
-
-    public void setBookId(String bookId) {
-        this.bookId = bookId;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
 
     public void setTotalCopies(int totalCopies) {
         this.totalCopies = Math.max(0, totalCopies);

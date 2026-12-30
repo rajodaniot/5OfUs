@@ -12,6 +12,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -55,9 +56,13 @@ public class Library {
                 if (parts.length >= 4) {
                     String id = parts[0].trim();
                     String title = parts[1].trim();
-                    int available = Integer.parseInt(parts[2].trim());
-                    int total = Integer.parseInt(parts[3].trim());
-                    books.add(new Book(id, title, available, total));
+                    try {
+                        int available = Integer.parseInt(parts[2].trim());
+                        int total = Integer.parseInt(parts[3].trim());
+                        books.add(new Book(id, title, available, total));
+                    } catch (NumberFormatException e) {
+                        throw new IOException("Invalid number in book record: " + line, e);
+                    }
                 } else if (parts.length >= 2) {
                     boolean available = parts.length < 3 || Boolean.parseBoolean(parts[2].trim());
                     Book book = new Book(parts[0].trim(), parts[1].trim(), 1);
@@ -71,7 +76,7 @@ public class Library {
     public void saveBooks(String fileName) throws IOException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))) {
             for (Book b : books) {
-                writer.write(b.getBookId() + "|" + b.getTitle() + "|" + b.getAvailableCopies() + "|" + b.getTotalCopies());
+                writer.write(b.toFileString());
                 writer.newLine();
             }
         }
@@ -122,7 +127,12 @@ public class Library {
                 String dueDate = p[4].trim();
                 String returnDate = "null".equalsIgnoreCase(p[5].trim()) ? null : p[5].trim();
                 String status = p[6].trim();
-                double fineAmount = Double.parseDouble(p[7].trim());
+                double fineAmount;
+                try {
+                    fineAmount = Double.parseDouble(p[7].trim());
+                } catch (NumberFormatException e) {
+                    throw new IOException("Invalid fine in loan record: " + line, e);
+                }
                 boolean finePaid = Boolean.parseBoolean(p[8].trim());
 
                 Loan loan = new Loan(loanId, student, book, borrowDate, dueDate);
@@ -136,10 +146,28 @@ public class Library {
         }
     }
 
-    public void addBook(Book book) {
-        if (book == null || book.getBookId().isEmpty() || book.getTitle().isEmpty()) {
+    // '|' separates the fields in the file, so it cannot be part of the data
+    private void validateText(String id, String title) {
+        if (id == null || id.trim().isEmpty() || title == null || title.trim().isEmpty()) {
             throw new IllegalArgumentException("Book ID and title are required.");
         }
+        if (id.contains("|") || title.contains("|")) {
+            throw new IllegalArgumentException("Book ID and title cannot contain '|'.");
+        }
+    }
+
+    private LocalDate parseDate(String date) {
+        if (date == null) throw new IllegalArgumentException("Date is required.");
+        try {
+            return LocalDate.parse(date, FORMATTER);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Date must be yyyy-MM-dd: " + date);
+        }
+    }
+
+    public void addBook(Book book) {
+        if (book == null) throw new IllegalArgumentException("Book is required.");
+        validateText(book.getBookId(), book.getTitle());
         if (findBook(book.getBookId()) != null) {
             throw new IllegalArgumentException("Duplicate Book ID: " + book.getBookId());
         }
@@ -151,9 +179,7 @@ public class Library {
         if (book == null) {
             throw new IllegalArgumentException("Book not found: " + oldBookId);
         }
-        if (newBookId == null || newBookId.trim().isEmpty() || newTitle == null || newTitle.trim().isEmpty()) {
-            throw new IllegalArgumentException("Book ID and title are required.");
-        }
+        validateText(newBookId, newTitle);
 
         String cleanNewId = newBookId.trim();
         Book existingWithNewId = findBook(cleanNewId);
@@ -188,15 +214,18 @@ public class Library {
         Book book = findBook(bookId);
         if (book == null) throw new IllegalArgumentException("Book not found: " + bookId);
         if (!book.isAvailable()) throw new IllegalStateException("Book is Not Available.");
+        if (parseDate(dueDateStr).isBefore(parseDate(borrowDateStr))) {
+            throw new IllegalArgumentException("Due date cannot be before borrow date.");
+        }
 
-        String loanId = generateNextLoanId();
+        String loanId = getNextLoanId();
         Loan loan = new Loan(loanId, student, book, borrowDateStr, dueDateStr);
         book.decreaseAvailable();
         loans.add(loan);
         return loan;
     }
 
-    private String generateNextLoanId() {
+    public String getNextLoanId() {
         int max = 0;
         for (Loan l : loans) {
             String id = l.getLoanId();
@@ -215,6 +244,7 @@ public class Library {
         Loan loan = findLoan(loanId);
         if (loan == null) throw new IllegalArgumentException("Loan ID not found: " + loanId);
         if (loan.getReturnDate() != null) throw new IllegalStateException("Loan already returned.");
+        parseDate(returnDateStr);
 
         loan.markReturned(returnDateStr, FINE_PER_DAY);
         if (loan.getBook() != null) {

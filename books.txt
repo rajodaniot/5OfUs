@@ -1,12 +1,12 @@
-B001|Pengembaraan Hutan Ajaib|1|1
-B002|Sains Tahun 1: Kenali Alam|1|1
-B003|Cerita Teladan Sang Kancil|1|1
-B004|Asas Matematik Pintar|1|1
+B001|Pengembaraan Hutan Ajaib|0|1
+B002|Sains Tahun 1: Kenali Alam|0|1
+B003|Cerita Teladan Sang Kancil|0|1
+B004|Asas Matematik Pintar|0|1
 B005|Rahsia Pulau Tersembunyi|1|1
 B006|Kamus Bergambar Bahasa Melayu|1|1
 B007|Penjelajah Angkasa Lepas|1|1
 B008|Legenda Batu Belah Batu Bertangkup|1|1
-B009|Eksperimen Sains Mudah di Rumah|1|1
+B009|Eksperimen Sains Mudah di Rumah|0|1
 B010|Kisah Benar Tokoh Dunia|1|1
 B011|Misteri Rumah Di Hujung Lorong|1|1
 B012|Belajar Bahasa Inggeris Dengan Mudah|1|1
